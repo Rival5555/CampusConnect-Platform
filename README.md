@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Firebase](https://img.shields.io/badge/Firebase-Powered-orange.svg)](https://firebase.google.com/)
-[![Live Demo](https://img.shields.io/badge/Live-Demo-success.svg)]([https://your-project-id.web.app](https://unievent-84e46.web.app))
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success.svg)](https://unievent-84e46.web.app)
 
 🌐 **Live Demo**: ([Website-Link](https://unievent-84e46.web.app))
 
@@ -43,7 +43,7 @@ The platform uses Firebase Authentication, Cloud Firestore, and Storage for admi
 - ➕ **Event Management**: Create and delete campus events
 - 🖼️ **Poster Management**: Upload and manage event posters
 - 📊 **Cloud Firestore**: Store and retrieve campus event data
-- 🎨 **Event Form**: Add descriptions, poster images, and event information
+- 🎨 **Rich Content Editor**: Add detailed descriptions, images, and event information
 
 ## 📸 Screenshots
 
