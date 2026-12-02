@@ -1,3 +1,15 @@
+export function sortEventsByDate(events) {
+    return [...events].sort((first, second) => {
+        const firstDate = first.date instanceof Date ? first.date : new Date(first.date);
+        const secondDate = second.date instanceof Date ? second.date : new Date(second.date);
+        const firstTime = Number.isNaN(firstDate.getTime()) ? Infinity : firstDate.getTime();
+        const secondTime = Number.isNaN(secondDate.getTime()) ? Infinity : secondDate.getTime();
+
+        if (firstTime === secondTime) return 0;
+        return firstTime < secondTime ? -1 : 1;
+    });
+}
+
 export function filterUpcomingEvents(
     events,
     { searchTerm = '', activeCategory = 'All', now = new Date() } = {}

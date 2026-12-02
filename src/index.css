@@ -2,7 +2,8 @@
 @config "../tailwind.config.js";
 
 @layer base {
-  * {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
     cursor: none !important;
   }
 

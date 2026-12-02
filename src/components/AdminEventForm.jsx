@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Loader2, Image as ImageIcon, Upload } from 'lucide-react';
+import { Loader2, Upload } from 'lucide-react';
 import EventCard from './EventCard';
 import { createEvent } from '../lib/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { deleteObject, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { storage } from '../firebase';
 
 export default function AdminEventForm({ onSuccess }) {
@@ -17,6 +17,7 @@ export default function AdminEventForm({ onSuccess }) {
     });
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [uploadedPosterRef, setUploadedPosterRef] = useState(null);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -28,6 +29,7 @@ export default function AdminEventForm({ onSuccess }) {
                 ...formData,
                 date: datetime.toISOString()
             });
+            setUploadedPosterRef(null);
             // Reset form
             setFormData({
                 title: '',
@@ -40,6 +42,15 @@ export default function AdminEventForm({ onSuccess }) {
             });
             if (onSuccess) onSuccess();
         } catch (error) {
+            if (uploadedPosterRef) {
+                try {
+                    await deleteObject(uploadedPosterRef);
+                    setUploadedPosterRef(null);
+                    setFormData((previous) => ({ ...previous, posterUrl: '' }));
+                } catch (cleanupError) {
+                    console.error('Failed to remove poster after event creation failed', cleanupError);
+                }
+            }
             alert('Error creating event: ' + error.message);
         } finally {
             setLoading(false);
@@ -47,22 +58,43 @@ export default function AdminEventForm({ onSuccess }) {
     };
 
     const handleChange = (e) => {
-        setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+        const { name, value } = e.target;
+        setFormData((previous) => ({ ...previous, [name]: value }));
+        if (name === 'posterUrl' && uploadedPosterRef && value !== formData.posterUrl) {
+            deleteObject(uploadedPosterRef)
+                .catch((error) => console.error('Failed to remove replaced poster', error));
+            setUploadedPosterRef(null);
+        }
     };
 
     const handleImageUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
+        const storageRef = ref(storage, `events/${Date.now()}_${file.name}`);
+        const previousPosterRef = uploadedPosterRef;
+        let uploaded = false;
         setUploading(true);
         try {
-            const storageRef = ref(storage, `events/${Date.now()}_${file.name}`);
             const snapshot = await uploadBytes(storageRef, file);
+            uploaded = true;
             const downloadURL = await getDownloadURL(snapshot.ref);
 
             setFormData(prev => ({ ...prev, posterUrl: downloadURL }));
+            setUploadedPosterRef(storageRef);
+            if (previousPosterRef) {
+                deleteObject(previousPosterRef)
+                    .catch((error) => console.error('Failed to remove replaced poster', error));
+            }
         } catch (error) {
             console.error("Error uploading image:", error);
+            if (uploaded) {
+                try {
+                    await deleteObject(storageRef);
+                } catch (cleanupError) {
+                    console.error('Failed to remove incomplete poster upload', cleanupError);
+                }
+            }
             alert("Failed to upload image. Please try again.");
         } finally {
             setUploading(false);

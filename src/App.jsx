@@ -35,7 +35,7 @@ function App() {
               path="*"
               element={
               <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
-                <h1 className="text-3xl font-bold text-slate-900">Page not found</h1>
+                <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Page not found</h1>
                 <Link to="/" className="text-primary-600 hover:underline">Return to events</Link>
               </div>
               }

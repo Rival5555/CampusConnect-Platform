@@ -1,4 +1,3 @@
-import React from 'react';
 import { HelpCircle, Shield, Calendar, Users, Mail } from 'lucide-react';
 
 export default function HelpCenter() {
@@ -82,25 +81,25 @@ export default function HelpCenter() {
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen bg-slate-50 py-12 px-4 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100">
             <div className="max-w-4xl mx-auto">
                 <div className="text-center mb-12">
-                    <h1 className="text-4xl font-bold text-slate-900 mb-4">How can we help?</h1>
-                    <p className="text-lg text-slate-600">Browse common questions about using UniEvent.</p>
+                    <h1 className="mb-4 text-4xl font-bold text-slate-900 dark:text-slate-100">How can we help?</h1>
+                    <p className="text-lg text-slate-600 dark:text-slate-300">Browse common questions about using UniEvent.</p>
                 </div>
 
                 <div className="grid gap-8">
                     {sections.map((section, idx) => (
-                        <div key={idx} className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-                            <div className="p-6 border-b border-slate-50 bg-slate-50/50 flex items-center gap-3">
+                        <div key={idx} className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                            <div className="flex items-center gap-3 border-b border-slate-50 bg-slate-50/50 p-6 dark:border-slate-800 dark:bg-slate-800/50">
                                 <section.icon className="w-6 h-6 text-cyan-600" />
-                                <h2 className="text-xl font-bold text-slate-900">{section.title}</h2>
+                                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">{section.title}</h2>
                             </div>
                             <div className="p-6 grid gap-6">
                                 {section.faqs.map((faq, fIdx) => (
                                     <div key={fIdx} className="space-y-2">
-                                        <h3 className="font-semibold text-slate-800 text-lg">{faq.q}</h3>
-                                        <p className="text-slate-600 leading-relaxed">{faq.a}</p>
+                                        <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">{faq.q}</h3>
+                                        <p className="leading-relaxed text-slate-600 dark:text-slate-300">{faq.a}</p>
                                     </div>
                                 ))}
                             </div>
@@ -108,9 +107,9 @@ export default function HelpCenter() {
                     ))}
                 </div>
 
-                <div className="mt-12 text-center p-8 bg-white rounded-xl shadow-sm border border-slate-100">
-                    <h3 className="text-xl font-bold text-slate-900 mb-2">Still need support?</h3>
-                    <p className="text-slate-600 mb-6">Our team is available to assist you with any other inquiries.</p>
+                <div className="mt-12 rounded-xl border border-slate-100 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h3 className="mb-2 text-xl font-bold text-slate-900 dark:text-slate-100">Still need support?</h3>
+                    <p className="mb-6 text-slate-600 dark:text-slate-300">Our team is available to assist you with any other inquiries.</p>
                     <a href="mailto:hassanali93r@gmail.com" className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-600 text-white font-medium rounded-lg hover:bg-cyan-500 transition-colors">
                         <Mail className="w-5 h-5" />
                         Contact Support

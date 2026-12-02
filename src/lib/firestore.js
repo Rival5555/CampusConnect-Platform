@@ -6,24 +6,44 @@ import {
     doc,
     query,
     orderBy,
-    serverTimestamp
+    serverTimestamp,
+    onSnapshot
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import { sortEventsByDate } from './events';
 
 const EVENTS_COLLECTION = 'events';
 
+const eventsQuery = () => query(collection(db, EVENTS_COLLECTION), orderBy('date', 'asc'));
+
+const mapEventSnapshot = (snapshot) => sortEventsByDate(snapshot.docs.map((eventDoc) => {
+    const data = eventDoc.data();
+    return {
+        id: eventDoc.id,
+        ...data,
+        date: data.date?.toDate ? data.date.toDate() : new Date(data.date)
+    };
+}));
+
 export const getEvents = async () => {
     try {
-        const q = query(collection(db, EVENTS_COLLECTION), orderBy('date', 'asc'));
-        const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data(),
-            // handle timestamps if needed
-            date: doc.data().date?.toDate ? doc.data().date.toDate() : new Date(doc.data().date)
-        }));
+        const snapshot = await getDocs(eventsQuery());
+        return mapEventSnapshot(snapshot);
     } catch (error) {
         console.error("Error fetching events:", error);
+        throw error;
+    }
+};
+
+export const subscribeToEvents = (onEvents, onError) => {
+    try {
+        return onSnapshot(
+            eventsQuery(),
+            (snapshot) => onEvents(mapEventSnapshot(snapshot)),
+            onError
+        );
+    } catch (error) {
+        console.error('Error subscribing to events:', error);
         throw error;
     }
 };
