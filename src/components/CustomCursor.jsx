@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 export default function CustomCursor() {
     const cursorRef = useRef(null);
     const ringRef = useRef(null);
+    const [isActive, setIsActive] = useState(false);
     const [isHovering, setIsHovering] = useState(false);
 
     // Physics State
@@ -21,11 +22,41 @@ export default function CustomCursor() {
     const IDLE_TIMEOUT = 100;
 
     useEffect(() => {
+        const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const updateEnabled = () => setIsActive(pointerQuery.matches && !motionQuery.matches);
+
+        updateEnabled();
+        pointerQuery.addEventListener('change', updateEnabled);
+        motionQuery.addEventListener('change', updateEnabled);
+
+        return () => {
+            pointerQuery.removeEventListener('change', updateEnabled);
+            motionQuery.removeEventListener('change', updateEnabled);
+        };
+    }, []);
+
+    useEffect(() => {
+        const root = window.document.documentElement;
+        if (isActive) {
+            root.classList.add('custom-cursor-active');
+        } else {
+            root.classList.remove('custom-cursor-active');
+        }
+
+        return () => root.classList.remove('custom-cursor-active');
+    }, [isActive]);
+
+    useEffect(() => {
+        if (!isActive) return undefined;
+
         const onMouseMove = (e) => {
             mousePos.current = { x: e.clientX, y: e.clientY };
             idleTimer.current = 0; // Reset idle timer on move
 
-            const target = e.target.closest('a, button, input, textarea, [role="button"], .interactive, .cursor-target');
+            const target = e.target instanceof Element
+                ? e.target.closest('a, button, input, textarea, [role="button"], .interactive, .cursor-target')
+                : null;
 
             if (target) {
                 const rect = target.getBoundingClientRect();
@@ -94,7 +125,9 @@ export default function CustomCursor() {
             window.removeEventListener('mousemove', onMouseMove);
             cancelAnimationFrame(animationFrameId);
         };
-    }, [isHovering]);
+    }, [isActive, isHovering]);
+
+    if (!isActive) return null;
 
     return (
         <>

@@ -7,31 +7,41 @@ export function ThemeProvider({
     storageKey = "vite-ui-theme",
 }) {
     const [theme, setTheme] = useState(() => {
-        return localStorage.getItem(storageKey) || defaultTheme
+        try {
+            return localStorage.getItem(storageKey) || defaultTheme
+        } catch (error) {
+            console.warn('Unable to read saved theme preference', error)
+            return defaultTheme
+        }
     })
 
     useEffect(() => {
         const root = window.document.documentElement
+        const systemPreference = window.matchMedia("(prefers-color-scheme: dark)")
 
-        root.classList.remove("light", "dark")
-
-        if (theme === "system") {
-            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-                .matches
-                ? "dark"
-                : "light"
-
-            root.classList.add(systemTheme)
-            return
+        const applyTheme = () => {
+            root.classList.remove("light", "dark")
+            const appliedTheme = theme === "system"
+                ? (systemPreference.matches ? "dark" : "light")
+                : theme
+            root.classList.add(appliedTheme)
         }
 
-        root.classList.add(theme)
+        applyTheme()
+        if (theme !== "system") return
+
+        systemPreference.addEventListener("change", applyTheme)
+        return () => systemPreference.removeEventListener("change", applyTheme)
     }, [theme])
 
     const value = {
         theme,
         setTheme: (theme) => {
-            localStorage.setItem(storageKey, theme)
+            try {
+                localStorage.setItem(storageKey, theme)
+            } catch (error) {
+                console.warn('Unable to save theme preference', error)
+            }
             setTheme(theme)
         },
     }
