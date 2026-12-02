@@ -10,14 +10,14 @@ export default function PrivacyPolicy() {
                     <section>
                         <h2 className="mb-3 text-xl font-semibold text-slate-800">Data Collection</h2>
                         <p className="leading-relaxed">
-                            When you register, we collect your name, .edu email address, and university affiliation to verify your student status.
+                            Browsing event listings does not require an account. Administrator sign-in is handled by Firebase Authentication; this application does not collect names, university affiliations, or student-verification data.
                         </p>
                     </section>
 
                     <section>
                         <h2 className="mb-3 text-xl font-semibold text-slate-800">Information Usage</h2>
                         <p className="leading-relaxed">
-                            We use this information to ensure a safe and exclusive environment for university students. Your data is used solely for verification and account management purposes within the CampusConnect platform.
+                            Event listings are stored in Cloud Firestore and poster images in Firebase Storage. Event listings are public. The 'Going' and 'Interested' controls are local-only and their responses are not stored or shared.
                         </p>
                     </section>
 

@@ -29,21 +29,20 @@
 
 **UniEvent** is a comprehensive campus event discovery platform designed to centralize all university events in one intuitive interface. Students can effortlessly browse, search, and filter events, while administrators have full control over event publishing and management through a secure admin panel.
 
-The platform leverages Firebase's robust infrastructure for real-time data synchronization and secure authentication, ensuring a seamless experience for both students and event organizers.
+The platform uses Firebase Authentication, Cloud Firestore, and Storage for administrator access and cloud-backed event listings.
 
 ## ✨ Features
 
 ### For Students
 - 🔍 **Browse Events**: Discover all upcoming campus events in one centralized location
-- 🔎 **Advanced Search & Filter**: Find events by category, date, popularity, or keywords
-- 📱 **Responsive Design**: Mirror-style, modern UI that works seamlessly across all devices
-- ⚡ **Real-time Updates**: Instantly see newly published events without refreshing
+- 🔎 **Search & Filter**: Find upcoming events by category or title and description
+- 📱 **Responsive Design**: Browse campus events across devices
 
 ### For Administrators
-- 🔐 **Secure Authentication**: Firebase Authentication for admin login
-- ➕ **Event Management**: Create, edit, and delete campus events
+- 🔐 **Admin Authentication**: Firebase Authentication with an admin custom claim
+- ➕ **Event Management**: Create and delete campus events
 - 🖼️ **Poster Management**: Upload and manage event posters
-- 📊 **Real-time Database**: All changes sync instantly across the platform
+- 📊 **Cloud Firestore**: Store and retrieve campus event data
 - 🎨 **Rich Content Editor**: Add detailed descriptions, images, and event information
 
 ## 📸 Screenshots
@@ -69,26 +68,26 @@ The platform leverages Firebase's robust infrastructure for real-time data synch
 ## 🛠️ Technologies Used
 
 ### Frontend
-- **Framework**: React.js / Vue.js / HTML5, CSS3, JavaScript (ES6+)
-- **Styling**: CSS3, Modern CSS Grid/Flexbox
-- **UI/UX**: Mirror-style design with responsive layout
+- **Framework**: React 19 with React Router
+- **Build tool**: Vite
+- **Styling**: Tailwind CSS and custom CSS
 
 ### Backend & Database
-- **Firebase Realtime Database**: Event and poster data storage
+- **Cloud Firestore**: Event data storage
 - **Firebase Authentication**: Secure admin authentication
 - **Firebase Hosting**: Production deployment platform
 - **Firebase Storage**: Event poster and image storage
 
 ### Additional Tools
 - **Version Control**: Git & GitHub
-- **Package Manager**: npm / yarn
+- **Package Manager**: npm
 
 ## 📦 Prerequisites
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** (v14.0 or higher)
-- **npm** or **yarn**
+- **Node.js** (20.19+ or 22.12+)
+- **npm**
 - **Git**
 - A **Firebase** account ([Create one here](https://firebase.google.com/))
 
@@ -104,34 +103,30 @@ cd unievent
 ### 2. Install Dependencies
 
 ```bash
-npm install
-# or
-yarn install
+npm ci
 ```
 
 ### 3. Set Up Environment Variables
 
-Create a `.env` file in the root directory:
+Copy `.env.example` to `.env` and set your Firebase web app configuration:
 
 ```env
-REACT_APP_FIREBASE_API_KEY=your_api_key
-REACT_APP_FIREBASE_AUTH_DOMAIN=your_auth_domain
-REACT_APP_FIREBASE_DATABASE_URL=your_database_url
-REACT_APP_FIREBASE_PROJECT_ID=your_project_id
-REACT_APP_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-REACT_APP_FIREBASE_APP_ID=your_app_id
+VITE_FIREBASE_API_KEY=your_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
+VITE_USE_EMULATORS=false
 ```
 
 ### 4. Start the Development Server
 
 ```bash
-npm start
-# or
-yarn start
+npm run dev
 ```
 
-The application will open at `http://localhost:3000`
+Vite prints the local URL when the server starts.
 
 ## 🔥 Firebase Configuration
 
@@ -143,16 +138,16 @@ The application will open at `http://localhost:3000`
 
 ### Step 2: Enable Firebase Services
 
-#### Realtime Database
-1. In the Firebase Console, navigate to **Build** → **Realtime Database**
-2. Click "Create Database"
-3. Choose your region and start in **test mode** (or configure security rules later)
+#### Cloud Firestore
+1. In the Firebase Console, navigate to **Build** → **Firestore Database**
+2. Click "Create Database" and choose a region.
 
 #### Authentication
 1. Navigate to **Build** → **Authentication**
 2. Click "Get Started"
 3. Enable **Email/Password** sign-in method
-4. Create your first admin user in the **Users** tab
+4. Create an admin account in the **Users** tab.
+5. In a trusted server environment using the Firebase Admin SDK, assign the account the custom claim `{ "admin": true }`. Never assign admin claims from client-side code.
 
 ### Step 3: Get Firebase Config
 
@@ -161,40 +156,28 @@ The application will open at `http://localhost:3000`
 3. Register your app and copy the configuration object
 4. Paste the values into your `.env` file
 
-### Step 4: Database Structure
+### Step 4: Firestore Structure
 
-Your Firebase Realtime Database should follow this structure:
+Create event documents in the `events` collection with fields matching the event form:
 
 ```json
 {
-  "events": {
-    "event_id_1": {
-      "title": "Tech Workshop 2024",
-      "description": "Learn about the latest web technologies",
-      "category": "Technology",
-      "date": "2024-02-15",
-      "time": "14:00",
-      "location": "Main Auditorium",
-      "posterUrl": "https://...",
-      "popularity": 150,
-      "createdAt": "2024-01-10T10:00:00Z"
-    }
-  }
+  "title": "Tech Workshop",
+  "description": "Learn about the latest web technologies",
+  "category": "Academic",
+  "date": "2026-12-15T14:00:00.000Z",
+  "time": "14:00",
+  "organizer": "Computer Science Department",
+  "posterUrl": "https://..."
 }
 ```
 
-### Step 5: Security Rules (Important!)
+### Step 5: Deploy Security Rules
 
-Update your Firebase Realtime Database rules:
+The checked-in Firestore and Storage rules allow public reads of event data and restrict event writes and poster uploads to accounts with the `admin: true` custom claim. Deploy them with:
 
-```json
-{
-  "rules": {
-    "events": {
-      ".read": true,
-      ".write": "auth != null"
-    }
-  }
+```bash
+firebase deploy --only firestore:rules,storage
 }
 ```
 
@@ -232,8 +215,6 @@ Follow the prompts:
 
 ```bash
 npm run build
-# or
-yarn build
 ```
 
 #### 5. Deploy to Firebase
@@ -279,10 +260,7 @@ jobs:
 
 ### Environment Variables in Production
 
-Ensure your Firebase configuration is properly set in production:
-- Use Firebase Hosting environment variables
-- Never commit `.env` files to version control
-- Use `.env.production` for production-specific configs
+Set the `VITE_FIREBASE_*` variables in the build environment before running `npm run build`; Vite embeds these public Firebase web-app settings in the client bundle. Do not put server credentials or private keys in `VITE_*` variables.
 
 ## 💻 Usage
 
@@ -290,15 +268,15 @@ Ensure your Firebase configuration is properly set in production:
 
 1. **Browse Events**: Visit the home page to see all upcoming campus events
 2. **Search & Filter**: Use the search bar or filters to find specific events
-3. **View Details**: Click on any event to see full details, including date, time, location, and poster
+3. Each card displays the event date, time, organizer, category, and poster.
 
 ### For Administrators
 
-1. **Login**: Navigate to `/admin` and log in with your Firebase credentials
-2. **Dashboard**: Access the admin dashboard after successful authentication
-3. **Add Event**: Click "Add New Event" and fill in the event details
+1. **Login**: Navigate to `/login` and log in with an admin account provisioned as described above
+2. **Dashboard**: Access the admin dashboard after the admin claim is verified
+3. **Add Event**: Click "Inject Data" and fill in the event details
 4. **Upload Poster**: Upload an event poster image (stored in Firebase Storage)
-5. **Manage Events**: Edit or delete existing events as needed
+5. **Manage Events**: Delete existing events as needed
 
 ## 🔐 Admin Panel
 
@@ -306,28 +284,18 @@ The admin panel provides a secure interface for event management:
 
 ### Features
 - **Authentication Required**: Only authenticated admins can access the panel
-- **Event CRUD Operations**: Create, Read, Update, and Delete events
+- **Event Management**: Create, read, and delete events
 - **Poster Management**: Upload and manage event images
 - **Real-time Sync**: All changes reflect immediately on the student-facing site
 
 ### Accessing the Admin Panel
 
 ```
-URL: http://localhost:3000/admin
-Login: Use your Firebase admin credentials
+URL: http://localhost:5173/login
+Login: Use an account with the Firebase `admin: true` custom claim
 ```
 
-### Creating Your First Admin User
-
-```bash
-# Option 1: Through Firebase Console
-1. Go to Firebase Console → Authentication → Users
-2. Click "Add User"
-3. Enter email and password
-
-# Option 2: Through the application (if registration is enabled)
-Visit /admin/register (if implemented)
-```
+Create the account in Firebase Authentication and assign the `admin: true` custom claim from a trusted environment using the Firebase Admin SDK. The application does not allow public registration or client-side role assignment.
 
 
 

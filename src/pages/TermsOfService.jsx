@@ -8,9 +8,9 @@ export default function TermsOfService() {
 
                 <div className="space-y-8 text-slate-600">
                     <section>
-                        <h2 className="mb-3 text-xl font-semibold text-slate-800">1. User Eligibility (The ".edu" Rule)</h2>
+                        <h2 className="mb-3 text-xl font-semibold text-slate-800">1. User Eligibility</h2>
                         <p className="leading-relaxed">
-                            To use UniEvent, you must be a currently enrolled student, faculty member, or staff member with a valid university-issued email address. Accounts created with non-educational emails may be suspended.
+                            Anyone may browse public event listings. Event management is limited to accounts provisioned by the site owner with administrator access.
                         </p>
                     </section>
 

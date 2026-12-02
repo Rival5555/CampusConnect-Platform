@@ -4,11 +4,9 @@ export default function Typewriter({ segments, typingSpeed = 50 }) {
     const [displayedText, setDisplayedText] = useState([]);
     const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
     const [currentCharIndex, setCurrentCharIndex] = useState(0);
-    const [isFinished, setIsFinished] = useState(false);
 
     useEffect(() => {
         if (currentSegmentIndex >= segments.length) {
-            setIsFinished(true);
             return;
         }
 
@@ -46,7 +44,7 @@ export default function Typewriter({ segments, typingSpeed = 50 }) {
                     {displayedText[i] || ""}
                 </span>
             ))}
-            {!isFinished && (
+            {currentSegmentIndex < segments.length && (
                 <span className="inline-block w-1 h-[1em] bg-primary-500 ml-1 align-middle animate-blink"></span>
             )}
         </span>
