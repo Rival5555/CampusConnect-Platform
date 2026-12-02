@@ -13,6 +13,7 @@ export default function AdminDashboard() {
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [logoutError, setLogoutError] = useState('');
 
     // Fetch events for list view
     const fetchEvents = useCallback(async () => {
@@ -37,8 +38,14 @@ export default function AdminDashboard() {
     const { logout } = useAuth();
 
     const handleLogout = async () => {
-        await logout();
-        navigate('/login');
+        setLogoutError('');
+        try {
+            await logout();
+            navigate('/login');
+        } catch (logoutError) {
+            console.error('Failed to log out', logoutError);
+            setLogoutError('Failed to log out. Please try again.');
+        }
     };
 
     const handleDelete = async (id) => {
@@ -73,6 +80,7 @@ export default function AdminDashboard() {
                         </div>
                     </div>
                     <div className="flex gap-4">
+                        {logoutError && <p className="self-center text-sm text-red-400" role="alert">{logoutError}</p>}
                         <button
                             onClick={handleLogout}
                             className="flex items-center gap-2 text-xs font-mono font-medium text-slate-400 hover:text-cyan-400 transition-colors uppercase tracking-widest border border-transparent hover:border-cyan-500/30 px-4 py-2 rounded-lg"
