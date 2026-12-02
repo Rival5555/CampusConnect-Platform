@@ -43,7 +43,7 @@ The platform uses Firebase Authentication, Cloud Firestore, and Storage for admi
 - ➕ **Event Management**: Create and delete campus events
 - 🖼️ **Poster Management**: Upload and manage event posters
 - 📊 **Cloud Firestore**: Store and retrieve campus event data
-- 🎨 **Rich Content Editor**: Add detailed descriptions, images, and event information
+- 🎨 **Event Form**: Add descriptions, poster images, and event information
 
 ## 📸 Screenshots
 
@@ -96,8 +96,8 @@ Before you begin, ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/unievent.git
-cd unievent
+git clone https://github.com/Rival5555/CampusConnect-Platform.git
+cd CampusConnect-Platform
 ```
 
 ### 2. Install Dependencies
@@ -160,16 +160,18 @@ Vite prints the local URL when the server starts.
 
 Create event documents in the `events` collection with fields matching the event form:
 
-```json
-{
-  "title": "Tech Workshop",
-  "description": "Learn about the latest web technologies",
-  "category": "Academic",
-  "date": "2026-12-15T14:00:00.000Z",
-  "time": "14:00",
-  "organizer": "Computer Science Department",
-  "posterUrl": "https://..."
-}
+```js
+import { Timestamp } from 'firebase/firestore';
+
+const event = {
+  title: "Tech Workshop",
+  description: "Learn about the latest web technologies",
+  category: "Academic",
+  date: Timestamp.fromDate(new Date("2026-12-15T14:00:00.000Z")),
+  time: "14:00",
+  organizer: "Computer Science Department",
+  posterUrl: "https://..."
+};
 ```
 
 ### Step 5: Deploy Security Rules
@@ -178,7 +180,6 @@ The checked-in Firestore and Storage rules allow public reads of event data and 
 
 ```bash
 firebase deploy --only firestore:rules,storage
-}
 ```
 
 ## 🚀 Deployment
@@ -365,7 +366,7 @@ SOFTWARE.
 - 🔗 LinkedIn: [Hassan Ali](https://linkedin.com/in/hasanali09)
 - 🌐 Website: [Campus-Connect](https://unievent-84e46.web.app)
 
-**Project Link**: [Repository](https://github.com/Rival5555/CampusConnect-Plateform)
+**Project Link**: [Repository](https://github.com/Rival5555/CampusConnect-Platform)
 
 ---
 
@@ -375,6 +376,6 @@ SOFTWARE.
 
 Made with ❤️ for campus communities
 
-[Report Bug](https://github.com/Rival5555/CampusConnect-Platform/issues) • [Request Feature](https://github.com/yourusername/unievent/issues) • [Documentation](https://github.com/Rival5555/CampusConnect-Platform/wiki)
+[Report Bug](https://github.com/Rival5555/CampusConnect-Platform/issues/new) • [Request Feature](https://github.com/Rival5555/CampusConnect-Platform/issues/new) • [Documentation](https://github.com/Rival5555/CampusConnect-Platform/wiki)
 
 </div>
