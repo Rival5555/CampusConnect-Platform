@@ -329,33 +329,7 @@ Login: Use your Firebase admin credentials
 Visit /admin/register (if implemented)
 ```
 
-## 📁 Project Structure
 
-```
-unievent/
-├── public/
-│   ├── index.html
-│   └── assets/
-├── src/
-│   ├── components/
-│   │   ├── EventCard.js
-│   │   ├── EventList.js
-│   │   ├── SearchBar.js
-│   │   └── AdminPanel.js
-│   ├── pages/
-│   │   ├── Home.js
-│   │   ├── EventDetail.js
-│   │   └── Admin.js
-│   ├── firebase/
-│   │   └── config.js
-│   ├── utils/
-│   ├── App.js
-│   └── index.js
-├── .env
-├── .gitignore
-├── package.json
-└── README.md
-```
 
 ## 🤝 Contributing
 
