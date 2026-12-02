@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterUpcomingEvents } from '../src/lib/events.js';
+import { filterUpcomingEvents, sortEventsByDate } from '../src/lib/events.js';
+import { readEventResponse, writeEventResponse } from '../src/lib/eventResponses.js';
 
 const now = new Date('2026-12-02T12:00:00.000Z');
 const events = [
@@ -62,4 +63,35 @@ test('handles missing searchable fields and includes events at the current time'
         filterUpcomingEvents(events, { now }).map(({ id }) => id),
         ['future', 'today', 'incomplete'],
     );
+});
+
+test('sorts mixed date representations chronologically and leaves invalid dates last', () => {
+    const sorted = sortEventsByDate([
+        { id: 'later-string', date: '2026-12-10T18:00:00.000Z' },
+        { id: 'invalid', date: 'not-a-date' },
+        { id: 'earlier-timestamp', date: new Date('2026-12-05T18:00:00.000Z') },
+    ]);
+
+    assert.deepEqual(sorted.map(({ id }) => id), [
+        'earlier-timestamp',
+        'later-string',
+        'invalid',
+    ]);
+});
+
+test('stores one locally persisted response per event and clears it when toggled off', () => {
+    const data = new Map();
+    const storage = {
+        getItem: (key) => data.get(key) ?? null,
+        setItem: (key, value) => data.set(key, value),
+        removeItem: (key) => data.delete(key),
+    };
+
+    assert.equal(readEventResponse(storage, 'event-1'), null);
+    writeEventResponse(storage, 'event-1', 'going');
+    assert.equal(readEventResponse(storage, 'event-1'), 'going');
+    writeEventResponse(storage, 'event-1', 'interested');
+    assert.equal(readEventResponse(storage, 'event-1'), 'interested');
+    writeEventResponse(storage, 'event-1', null);
+    assert.equal(readEventResponse(storage, 'event-1'), null);
 });

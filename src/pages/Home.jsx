@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, Calendar } from 'lucide-react';
 import EventCard from '../components/EventCard';
 import FilterBar from '../components/FilterBar';
-import { getEvents } from '../lib/firestore';
+import { subscribeToEvents } from '../lib/firestore';
 import { filterUpcomingEvents } from '../lib/events';
 
 const CATEGORIES = ['Academic', 'Entertainment', 'Sports', 'Arts', 'Social'];
@@ -18,18 +18,35 @@ export default function Home() {
     const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
-        const fetchEvents = async () => {
-            try {
-                const data = await getEvents();
-                setEvents(data);
-                setError(false);
-            } catch {
-                setError(true);
-            } finally {
-                setLoading(false);
-            }
+        let unsubscribe;
+        let isMounted = true;
+        try {
+            unsubscribe = subscribeToEvents(
+                (data) => {
+                    setEvents(data);
+                    setError(false);
+                    setLoading(false);
+                },
+                (subscriptionError) => {
+                    console.error('Failed to subscribe to event updates', subscriptionError);
+                    setError(true);
+                    setLoading(false);
+                }
+            );
+        } catch (subscriptionError) {
+            console.error('Failed to subscribe to event updates', subscriptionError);
+            queueMicrotask(() => {
+                if (isMounted) {
+                    setError(true);
+                    setLoading(false);
+                }
+            });
+        }
+
+        return () => {
+            isMounted = false;
+            unsubscribe?.();
         };
-        fetchEvents();
     }, [retryCount]);
 
     const requestedCategory = searchParams.get('category');
@@ -37,7 +54,7 @@ export default function Home() {
     const filteredEvents = filterUpcomingEvents(events, { searchTerm, activeCategory });
 
     return (
-        <div className="min-h-screen bg-slate-50 pb-20">
+        <div className="min-h-screen bg-slate-50 pb-20 dark:bg-slate-950">
             {/* Hero Section */}
             <section className="relative overflow-hidden bg-slate-900 py-24 sm:py-32">
                 <div className="absolute inset-0">
@@ -81,10 +98,10 @@ export default function Home() {
 
             {/* Events Container */}
             <section id="events" className="container mx-auto px-4 -mt-16 relative z-10">
-                <div className="rounded-3xl bg-slate-50 p-8 pt-12"> {/* Used slate-50 to blend, added padding */}
+                <div className="rounded-3xl bg-slate-50 p-8 pt-12 dark:bg-slate-950">
 
                     <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                        <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <h2 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
                             <Calendar className="h-6 w-6 text-primary-600" />
                             Upcoming Events
                         </h2>
@@ -104,10 +121,10 @@ export default function Home() {
                     </div>
 
                     {loading ? (
-                        <div className="py-20 text-center text-slate-500">Loading experience...</div>
+                        <div className="py-20 text-center text-slate-500 dark:text-slate-400">Loading experience...</div>
                     ) : error ? (
                         <div className="py-20 text-center" role="alert">
-                            <p className="mb-4 text-slate-600">Events could not be loaded. Please try again.</p>
+                            <p className="mb-4 text-slate-600 dark:text-slate-300">Events could not be loaded. Please try again.</p>
                             <button
                                 type="button"
                                 onClick={() => {
@@ -127,11 +144,11 @@ export default function Home() {
 
                             {filteredEvents.length === 0 && (
                                 <div className="col-span-full py-20 text-center">
-                                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+                                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                                         <Search className="h-8 w-8 text-slate-400" />
                                     </div>
-                                    <h3 className="text-lg font-medium text-slate-900">No events found</h3>
-                                    <p className="text-slate-500">Try adjusting your search or filters.</p>
+                                    <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100">No events found</h3>
+                                    <p className="text-slate-500 dark:text-slate-400">Try adjusting your search or filters.</p>
                                 </div>
                             )}
                         </div>
