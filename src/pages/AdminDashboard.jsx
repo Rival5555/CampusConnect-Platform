@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 // import { signOut } from 'firebase/auth';
 // import { auth } from '../firebase';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Plus, ArrowLeft, Trash2, Shield, Activity, Database } from 'lucide-react';
 import AdminEventForm from '../components/AdminEventForm';
@@ -11,26 +11,28 @@ export default function AdminDashboard() {
     const navigate = useNavigate();
     const [view, setView] = useState('list'); // 'list' | 'create'
     const [events, setEvents] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
     // Fetch events for list view
-    const fetchEvents = async () => {
+    const fetchEvents = useCallback(async () => {
         setLoading(true);
+        setError('');
         try {
             const data = await getEvents();
             setEvents(data);
-        } catch (err) {
-            console.warn("Failed to fetch events (likely need auth)", err);
+        } catch {
+            setError('Unable to load events. Please try again.');
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         if (view === 'list') {
             fetchEvents();
         }
-    }, [view]);
+    }, [fetchEvents, view]);
 
     const { logout } = useAuth();
 
@@ -41,8 +43,14 @@ export default function AdminDashboard() {
 
     const handleDelete = async (id) => {
         if (confirm('Are you sure you want to delete this event?')) {
-            await deleteEvent(id);
-            fetchEvents();
+            setError('');
+            try {
+                await deleteEvent(id);
+                await fetchEvents();
+            } catch (deleteError) {
+                console.error('Failed to delete event', deleteError);
+                setError('Unable to delete this event. Please try again.');
+            }
         }
     };
 
@@ -115,6 +123,7 @@ export default function AdminDashboard() {
                 {view === 'list' && (
                     <div className="glass-card rounded-2xl overflow-hidden border border-white/10">
                         <div className="overflow-x-auto">
+                            {error && <p className="px-6 py-4 text-sm text-red-400" role="alert">{error}</p>}
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-black/20 text-xs uppercase tracking-widest text-slate-500 font-mono">
                                     <tr>
@@ -125,7 +134,9 @@ export default function AdminDashboard() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5 font-mono text-slate-300">
-                                    {events.map((event) => (
+                                    {loading ? (
+                                        <tr><td colSpan="4" className="px-6 py-12 text-center text-slate-500">Loading events...</td></tr>
+                                    ) : events.map((event) => (
                                         <tr key={event.id} className="hover:bg-cyan-500/5 transition-colors group">
                                             <td className="px-6 py-4 font-medium text-white">
                                                 <div className="flex items-center gap-3">
@@ -151,7 +162,7 @@ export default function AdminDashboard() {
                                             </td>
                                         </tr>
                                     ))}
-                                    {events.length === 0 && (
+                                    {!loading && !error && events.length === 0 && (
                                         <tr>
                                             <td colSpan="4" className="px-6 py-20 text-center text-slate-500 font-mono">
                                                 <Database className="h-8 w-8 mx-auto mb-4 opacity-50" />

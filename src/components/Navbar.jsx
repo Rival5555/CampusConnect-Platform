@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Calendar, User, LogOut } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { ThemeToggle } from './ThemeToggle';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth';
 
 export default function Navbar() {
     const location = useLocation();

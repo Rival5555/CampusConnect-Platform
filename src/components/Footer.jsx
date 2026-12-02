@@ -47,27 +47,9 @@ export default function Footer() {
                         <h3 className="text-white font-semibold text-lg mb-6">Browse Events</h3>
                         <ul className="space-y-4">
                             <li>
-                                <Link to="/events" className="text-gray-400 hover:text-cyan-400 transition-colors flex items-center gap-2 block w-max">
+                                <Link to="/#events" className="text-gray-400 hover:text-cyan-400 transition-colors flex items-center gap-2 block w-max">
                                     <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
                                     Upcoming Events
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/trending" className="text-gray-400 hover:text-cyan-400 transition-colors flex items-center gap-2 block w-max">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-purple-500"></span>
-                                    Trending Now
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/weekend" className="text-gray-400 hover:text-cyan-400 transition-colors flex items-center gap-2 block w-max">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-pink-500"></span>
-                                    This Weekend
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/archived" className="text-gray-400 hover:text-cyan-400 transition-colors flex items-center gap-2 block w-max">
-                                    <span className="h-1.5 w-1.5 rounded-full bg-slate-500"></span>
-                                    Past Events
                                 </Link>
                             </li>
                         </ul>
@@ -77,10 +59,10 @@ export default function Footer() {
                     <div>
                         <h3 className="text-white font-semibold text-lg mb-6">Categories</h3>
                         <ul className="space-y-4">
-                            {['Music & Concerts', 'Tech & Workshops', 'Arts & Culture', 'Sports & Fitness', 'Academic Seminars'].map((item) => (
+                            {['Academic', 'Entertainment', 'Sports', 'Arts', 'Social'].map((item) => (
                                 <li key={item}>
                                     <Link
-                                        to={`/category/${item.toLowerCase().replace(/\s+/g, '-')}`}
+                                        to={`/?category=${encodeURIComponent(item)}#events`}
                                         className="text-gray-400 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block"
                                     >
                                         {item}
@@ -135,10 +117,6 @@ export default function Footer() {
                 {/* Bottom Bar */}
                 <div className="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
                     <p>&copy; {new Date().getFullYear()} UniEvent. All rights reserved.</p>
-                    <div className="flex gap-6">
-                        <Link to="/accessibility" className="hover:text-cyan-400 transition-colors">Accessibility</Link>
-                        <Link to="/sitemap" className="hover:text-cyan-400 transition-colors">Sitemap</Link>
-                    </div>
                 </div>
             </div>
         </footer>

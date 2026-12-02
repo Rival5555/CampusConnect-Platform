@@ -1,76 +1,40 @@
 import { useState, useEffect } from 'react';
-import { ChevronRight, Search, Calendar, Filter } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, Calendar } from 'lucide-react';
 import EventCard from '../components/EventCard';
 import FilterBar from '../components/FilterBar';
 import { getEvents } from '../lib/firestore';
-
-const DUMMY_EVENTS = [
-    {
-        id: '1',
-        title: 'Neon Nights Music Festival',
-        date: '2023-11-15T20:00:00',
-        category: 'Entertainment',
-        organizer: 'Student Union',
-        description: 'Experience the biggest campus concert of the year under neon lights. Featuring local bands and DJ sets all night long.',
-        posterUrl: 'https://images.unsplash.com/photo-1459749411177-287ce63e3ba0?w=800&auto=format&fit=crop&q=60'
-    },
-    {
-        id: '2',
-        title: 'Future Tech Summit 2023',
-        date: '2023-11-20T09:00:00',
-        category: 'Academic',
-        organizer: 'Computer Science Dept',
-        description: 'Join industry leaders and academic pioneers for a day of talks on AI, Quantum Computing, and the future of tech.',
-        posterUrl: 'https://images.unsplash.com/photo-1544531586-fde5298cdd40?w=800&auto=format&fit=crop&q=60'
-    },
-    {
-        id: '3',
-        title: 'Campus Art Showcase',
-        date: '2023-11-25T14:00:00',
-        category: 'Arts',
-        organizer: 'Fine Arts Club',
-        description: 'A gallery walk featuring student works including painting, sculpture, and digital media. Light refreshments provided.',
-        posterUrl: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=800&auto=format&fit=crop&q=60'
-    },
-];
+import { filterUpcomingEvents } from '../lib/events';
 
 const CATEGORIES = ['Academic', 'Entertainment', 'Sports', 'Arts', 'Social'];
-
 import Typewriter from '../components/Typewriter';
 
 export default function Home() {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [searchTerm, setSearchTerm] = useState('');
-    const [activeCategory, setActiveCategory] = useState('All');
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+    const [retryCount, setRetryCount] = useState(0);
 
     useEffect(() => {
         const fetchEvents = async () => {
             try {
-                // Attempt to fetch from Firestore
                 const data = await getEvents();
-                if (data.length > 0) {
-                    setEvents(data);
-                } else {
-                    // Fallback to dummy data if empty (or if credentials missing implies empty result/error handled)
-                    setEvents(DUMMY_EVENTS);
-                }
-            } catch (err) {
-                console.warn("Firestore fetch failed, using dummy data", err);
-                setEvents(DUMMY_EVENTS);
+                setEvents(data);
+                setError(false);
+            } catch {
+                setError(true);
             } finally {
                 setLoading(false);
             }
         };
         fetchEvents();
-    }, []);
+    }, [retryCount]);
 
-    const filteredEvents = events.filter(event => {
-        const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            event.description.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesCategory = activeCategory === 'All' || event.category === activeCategory;
-        return matchesSearch && matchesCategory;
-    });
+    const requestedCategory = searchParams.get('category');
+    const activeCategory = CATEGORIES.includes(requestedCategory) ? requestedCategory : 'All';
+    const filteredEvents = filterUpcomingEvents(events, { searchTerm, activeCategory });
 
     return (
         <div className="min-h-screen bg-slate-50 pb-20">
@@ -116,7 +80,7 @@ export default function Home() {
             </section>
 
             {/* Events Container */}
-            <section className="container mx-auto px-4 -mt-16 relative z-10">
+            <section id="events" className="container mx-auto px-4 -mt-16 relative z-10">
                 <div className="rounded-3xl bg-slate-50 p-8 pt-12"> {/* Used slate-50 to blend, added padding */}
 
                     <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center">
@@ -127,12 +91,34 @@ export default function Home() {
                         <FilterBar
                             categories={CATEGORIES}
                             activeCategory={activeCategory}
-                            onSelectCategory={setActiveCategory}
+                            onSelectCategory={(category) => {
+                                const nextParams = new URLSearchParams(searchParams);
+                                if (category === 'All') {
+                                    nextParams.delete('category');
+                                } else {
+                                    nextParams.set('category', category);
+                                }
+                                setSearchParams(nextParams, { replace: true });
+                            }}
                         />
                     </div>
 
                     {loading ? (
                         <div className="py-20 text-center text-slate-500">Loading experience...</div>
+                    ) : error ? (
+                        <div className="py-20 text-center" role="alert">
+                            <p className="mb-4 text-slate-600">Events could not be loaded. Please try again.</p>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setLoading(true);
+                                    setRetryCount((count) => count + 1);
+                                }}
+                                className="rounded-full bg-slate-900 px-5 py-2 text-sm font-medium text-white"
+                            >
+                                Retry
+                            </button>
+                        </div>
                     ) : (
                         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                             {filteredEvents.map(event => (

@@ -5,11 +5,11 @@ import { useState } from 'react';
 export default function EventCard({ event }) {
     const { title, date, category, organizer, description, posterUrl } = event;
     const dateObj = new Date(date);
-    const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const timeStr = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
     const [isLiked, setIsLiked] = useState(false);
     const [isGoing, setIsGoing] = useState(false);
+    const [showDetails, setShowDetails] = useState(false);
 
     return (
         <div className="group relative flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-lg transition-all hover:shadow-xl hover:-translate-y-1">
@@ -46,8 +46,13 @@ export default function EventCard({ event }) {
                 <p className="mb-4 text-sm text-slate-600 line-clamp-2 flex-grow">{description}</p>
 
                 <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
-                    <button className="text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700">
-                        View Details
+                    <button
+                        type="button"
+                        aria-expanded={showDetails}
+                        onClick={() => setShowDetails((visible) => !visible)}
+                        className="text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700"
+                    >
+                        {showDetails ? 'Hide Details' : 'View Details'}
                     </button>
 
                     <div className="flex gap-2">
@@ -72,6 +77,12 @@ export default function EventCard({ event }) {
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={isGoing ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><polyline points="9 11 12 14 22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
                         </button>
                     </div>
+                    {showDetails && (
+                        <div className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                            <p>{description}</p>
+                            <p className="mt-2 font-medium text-slate-700">Organized by {organizer}</p>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

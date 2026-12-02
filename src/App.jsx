@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -7,7 +7,6 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import HelpCenter from './pages/HelpCenter';
 import PrivateRoute from './components/PrivateRoute';
-// import Footer from './components/Footer';
 import CustomCursor from './components/CustomCursor';
 import Footer from './components/Footer';
 
@@ -30,6 +29,15 @@ function App() {
                 <PrivateRoute>
                   <AdminDashboard />
                 </PrivateRoute>
+              }
+            />
+            <Route
+              path="*"
+              element={
+              <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
+                <h1 className="text-3xl font-bold text-slate-900">Page not found</h1>
+                <Link to="/" className="text-primary-600 hover:underline">Return to events</Link>
+              </div>
               }
             />
           </Routes>

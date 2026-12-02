@@ -8,16 +8,16 @@ export default function HelpCenter() {
             icon: Users,
             faqs: [
                 {
-                    q: "How do I verify my account?",
-                    a: "After signing up, check your inbox for a verification link sent to your .edu email address. Click the link to complete the verification process. This ensures that only verified students and faculty can access the platform."
+                    q: "Do I need an account to browse events?",
+                    a: "No. Event listings are public. Only administrators need an account to access event management."
                 },
                 {
-                    q: "I didn’t receive my verification email.",
-                    a: "Please check your Spam or Junk folder. Sometimes university firewalls block external emails. If you still don't see it, try resending the verification email from the login page or contact support."
+                    q: "How do I get administrator access?",
+                    a: "Administrator accounts are provisioned by the site owner. Contact support if you need access; public registration is not available."
                 },
                 {
-                    q: "Can I use the app if I’m an alum or faculty?",
-                    a: "Yes! Faculty and staff with a valid .edu email address are welcome. Alumni may use the app if they still retain access to their university email account."
+                    q: "What if I cannot sign in?",
+                    a: "Check your credentials and contact support if your administrator-provisioned account still cannot sign in."
                 }
             ]
         },
@@ -27,19 +27,19 @@ export default function HelpCenter() {
             faqs: [
                 {
                     q: "How do I RSVP?",
-                    a: "Simply click the 'Going' button on an event card to confirm your attendance. You can use 'Interested' to save an event to your bookmarks without committing."
+                    a: "The 'Going' and 'Interested' controls currently change only the card's local display. They are not saved or sent to event organizers."
                 },
                 {
-                    q: "How do I find events on my specific campus?",
-                    a: "Use the filter bar on the homepage to browse events by category, date, or popularity. We prioritize events happening on your verified campus."
+                    q: "How do I find events?",
+                    a: "Use the homepage search to find matching titles or descriptions, or select a category. Only upcoming events are listed."
                 },
                 {
                     q: "Is my data private?",
-                    a: "Yes. Your specific attendance list is visible only to you and the event organizer for logistics purposes. We do not share your personal data with third-party advertisers."
+                    a: "Browsing does not require an account, and the app does not currently store RSVP responses. Event listings are public."
                 },
                 {
                     q: "How do I report a suspicious or 'fake' event?",
-                    a: "If you encounter a listing that seems incorrect or dangerous, please contact support immediately via the footer link or email us directly."
+                    a: "Contact support using the email link in the footer and include the event title and your concern."
                 }
             ]
         },
@@ -49,19 +49,19 @@ export default function HelpCenter() {
             faqs: [
                 {
                     q: "How do I list a new event?",
-                    a: "Log in to the Admin Portal, navigate to 'Inject Data' (Event Creation), and fill out the details including title, date, venue, and a poster image. Click 'Initiate Event' to publish."
+                    a: "Sign in with an administrator account, choose 'Inject Data', complete the event form, and submit it to publish."
                 },
                 {
                     q: "How do I get a 'Verified Organization' badge?",
-                    a: "Official student government clubs and departments can request verification by emailing us with proof of status. Verified badges help students trust your events."
+                    a: "Organization badges are not currently supported."
                 },
                 {
                     q: "Can I edit an event after it's published?",
-                    a: "Yes, you can edit event details from your dashboard at any time before the event starts."
+                    a: "Editing is not currently supported. Administrators can delete an event and create a replacement."
                 },
                 {
                     q: "How do I see who has RSVP'd?",
-                    a: "Your organizer dashboard provides analytics showing the number of 'Going' and 'Interested' responses."
+                    a: "RSVP responses and attendance analytics are not currently collected."
                 }
             ]
         },
@@ -71,7 +71,7 @@ export default function HelpCenter() {
             faqs: [
                 {
                     q: "Reporting Harassment",
-                    a: "We have zero tolerance for harassment. If you experience misconduct in comments or at an event, report it specific user or event to us immediately. We will investigate and take appropriate action, including account suspension."
+                    a: "If you experience misconduct connected to a listed event, contact support by email. The application does not currently provide comments or an in-app reporting system."
                 },
                 {
                     q: "Event Guidelines",
