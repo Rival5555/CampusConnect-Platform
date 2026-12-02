@@ -1,7 +1,19 @@
 import { Facebook, Twitter, Instagram, Linkedin, Mail, ArrowRight, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 
 export default function Footer() {
+    const [newsletterMessage, setNewsletterMessage] = useState('');
+
+    const handleNewsletterSubmit = (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+
+        setNewsletterMessage('Newsletter signup is not available yet. No email was submitted.');
+        form.reset();
+    };
+
     return (
         <footer className="w-full bg-[#111827] text-gray-300 border-t border-gray-800 font-sans">
             <div className="container mx-auto px-6 py-12">
@@ -20,11 +32,13 @@ export default function Footer() {
 
                         <div className="pt-2">
                             <h4 className="text-sm font-semibold text-white uppercase tracking-wider mb-3">Subscribe to updates</h4>
-                            <form className="flex flex-col sm:flex-row gap-2" onSubmit={(e) => e.preventDefault()}>
+                            <form className="flex flex-col gap-2 sm:flex-row" onSubmit={handleNewsletterSubmit}>
                                 <div className="relative flex-grow">
                                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                                     <input
                                         type="email"
+                                        name="email"
+                                        required
                                         placeholder="Email address"
                                         className="w-full bg-gray-800 text-white text-sm rounded-lg pl-10 pr-4 py-2.5 border border-gray-700 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors"
                                         aria-label="Email address for newsletter"
@@ -39,6 +53,9 @@ export default function Footer() {
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                 </button>
                             </form>
+                            {newsletterMessage && (
+                                <p className="mt-2 text-xs text-gray-400" role="status">{newsletterMessage}</p>
+                            )}
                         </div>
                     </div>
 
